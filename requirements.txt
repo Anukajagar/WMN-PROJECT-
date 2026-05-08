@@ -1,0 +1,7 @@
+Flask
+pymongo
+opencv-python
+face-recognition
+requests
+numpy
+python-dotenv

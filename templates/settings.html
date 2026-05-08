@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block page_title %}System Settings{% endblock %}
+{% block page_subtitle %}Manage your server and database configuration.{% endblock %}
+
+{% block content %}
+<section style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- System Status Card -->
+    <div class="glassmorphism" style="padding: 2rem;">
+        <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem;">
+            <i class="fa-solid fa-server" style="color: var(--accent-blue); margin-right: 0.5rem;"></i> System Information
+        </h2>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                <span style="color: var(--text-secondary);">Database Connection</span>
+                <span style="color: var(--success-text);"><i class="fa-solid fa-check-circle"></i> Connected (Atlas)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                <span style="color: var(--text-secondary);">Flask Server Port</span>
+                <span>5000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                <span style="color: var(--text-secondary);">Host Address</span>
+                <span>0.0.0.0 (Local Network)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem;">
+                <span style="color: var(--text-secondary);">Application Mode</span>
+                <span style="color: var(--accent-purple);">Wireless Edge Node</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger Zone Card -->
+    <div class="glassmorphism" style="padding: 2rem; border: 1px solid rgba(239, 68, 68, 0.3);">
+        <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem; color: #ef4444;">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right: 0.5rem;"></i> Danger Zone
+        </h2>
+        
+        <p style="color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">
+            The actions below are permanent and cannot be undone. Clearing the database will permanently delete all attendance records for all students.
+        </p>
+
+        <button id="clear-db-btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; transition: all 0.2s ease;">
+            <i class="fa-solid fa-trash-can" style="margin-right: 0.5rem;"></i> Clear All Attendance Logs
+        </button>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const clearBtn = document.getElementById('clear-db-btn');
+
+    clearBtn.addEventListener('click', async () => {
+        const confirmed = confirm("WARNING: This will permanently delete ALL attendance logs from your MongoDB Atlas database. Are you absolutely sure?");
+        
+        if (confirmed) {
+            try {
+                clearBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Clearing...';
+                clearBtn.style.opacity = '0.7';
+                
+                const response = await fetch('/api/database/clear', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    alert(result.message);
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                alert("Network error while communicating with server.");
+            } finally {
+                clearBtn.innerHTML = '<i class="fa-solid fa-trash-can" style="margin-right: 0.5rem;"></i> Clear All Attendance Logs';
+                clearBtn.style.opacity = '1';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

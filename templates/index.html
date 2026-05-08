@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block page_title %}Wireless Attendance Overview{% endblock %}
+{% block page_subtitle %}Real-time monitoring from edge camera nodes.{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<section class="kpi-section">
+    <div class="kpi-card glassmorphism">
+        <div class="kpi-icon blue">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="kpi-info">
+            <h3>Total Present Today</h3>
+            <p id="kpi-present">0</p>
+        </div>
+    </div>
+    <div class="kpi-card glassmorphism">
+        <div class="kpi-icon green">
+            <i class="fa-solid fa-wifi"></i>
+        </div>
+        <div class="kpi-info">
+            <h3>Edge Node Status</h3>
+            <p>Online</p>
+        </div>
+    </div>
+    <div class="kpi-card glassmorphism">
+        <div class="kpi-icon purple">
+            <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="kpi-info">
+            <h3>Last Update</h3>
+            <p id="kpi-time">Just now</p>
+        </div>
+    </div>
+</section>
+
+<!-- Data Table -->
+<section class="table-section glassmorphism">
+    <div class="table-header">
+        <h2>Live Attendance Log</h2>
+        <button id="refresh-btn" class="refresh-btn">
+            <i class="fa-solid fa-rotate-right"></i> Refresh
+        </button>
+    </div>
+    <div class="table-container">
+        <table id="attendance-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Date</th>
+                    <th>Check-in Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+                <!-- Rows will be populated by JavaScript -->
+                <tr class="empty-state">
+                    <td colspan="4">Loading attendance data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

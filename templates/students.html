@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block page_title %}Registered Students{% endblock %}
+{% block page_subtitle %}Manage facial recognition profiles and enrolled students.{% endblock %}
+
+{% block content %}
+<section class="glassmorphism" style="padding: 2rem;">
+    <div class="table-header" style="margin-bottom: 2rem;">
+        <h2>Enrolled Faces Database</h2>
+        <button id="refresh-students-btn" class="refresh-btn">
+            <i class="fa-solid fa-rotate-right"></i> Refresh
+        </button>
+    </div>
+    
+    <div class="students-grid" id="students-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+        <!-- Student cards will be populated here by JS -->
+        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Loading registered students...
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const studentsGrid = document.getElementById('students-grid');
+    const refreshBtn = document.getElementById('refresh-students-btn');
+
+    const getInitials = (name) => {
+        return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    };
+
+    const fetchStudents = async () => {
+        try {
+            refreshBtn.classList.add('spinning');
+            const response = await fetch('/api/students');
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                const students = result.students;
+                
+                if (students.length === 0) {
+                    studentsGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary); padding: 3rem;">
+                            <i class="fa-solid fa-user-xmark" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i><br>
+                            No students registered yet. Run register_face.py to add students.
+                        </div>
+                    `;
+                    return;
+                }
+
+                studentsGrid.innerHTML = '';
+                students.forEach(student => {
+                    const card = document.createElement('div');
+                    card.className = 'glassmorphism';
+                    card.style.padding = '1.5rem';
+                    card.style.display = 'flex';
+                    card.style.flexDirection = 'column';
+                    card.style.alignItems = 'center';
+                    card.style.gap = '1rem';
+                    card.style.position = 'relative';
+
+                    card.innerHTML = `
+                        <div class="student-avatar" style="width: 80px; height: 80px; font-size: 2rem; background: hsl(${Math.random() * 360}, 70%, 50%)">
+                            ${getInitials(student)}
+                        </div>
+                        <h3 style="font-size: 1.1rem; text-align: center;">${student}</h3>
+                        <span class="status-badge" style="background: rgba(59, 130, 246, 0.15); color: var(--accent-blue);">Registered</span>
+                        
+                        <button class="delete-btn" onclick="deleteStudent('${student}')" title="Delete Profile">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `;
+                    studentsGrid.appendChild(card);
+                });
+            }
+        } catch (error) {
+            console.error('Error fetching students:', error);
+        } finally {
+            setTimeout(() => refreshBtn.classList.remove('spinning'), 500);
+        }
+    };
+
+    window.deleteStudent = async (studentName) => {
+        if (!confirm(`Are you sure you want to delete ${studentName}'s face profile? This cannot be undone.`)) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/students/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_name: studentName })
+            });
+            const result = await response.json();
+            
+            if (result.status === 'success') {
+                fetchStudents();
+            } else {
+                alert('Error deleting student: ' + result.message);
+            }
+        } catch (error) {
+            alert('Network error while deleting student.');
+        }
+    };
+
+    refreshBtn.addEventListener('click', fetchStudents);
+    fetchStudents();
+});
+</script>
+
+<style>
+.delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    opacity: 0;
+}
+
+.glassmorphism:hover .delete-btn {
+    opacity: 1;
+}
+
+.delete-btn:hover {
+    background: #ef4444;
+    color: white;
+}
+</style>
+{% endblock %}
